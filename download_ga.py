@@ -202,11 +202,19 @@ def process_file (filename):
               metrics = jsondata["reports"][ga_report]["metrics"]
               fieldstype = get_fieldstype (dimensions, metrics, fieldstype)
 
-              result = fetch_data (reportname, service, viewid, dimensions, metrics, reportdatestartstr, reportdateendstr, 1)
+              start_index = 1
+              lap = 0
+              results_holder = []
 
-              if result != None and result != False:
-                print len (result)
-                #if len (result) > 0:
+              while True:
+                result = fetch_data (reportname, service, viewid, dimensions, metrics, reportdatestartstr, reportdateendstr, start_index)
+                if result != None and result != False:
+                  results_holder.append (result)
+                  if len (results) == ga_max_results:
+                    lap += 1
+                    start_index = ga_max_results * lap
+                else:
+                  break
 
 
               print " ------- "
