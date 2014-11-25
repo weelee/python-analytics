@@ -13,7 +13,7 @@ def fromfile (fileObj):
     print "Attribute problem"
     return False
   
-  print "JSON ok"
+  print "JSON file ok"
   return json_object
 # /is_json_fileObj
 
@@ -30,6 +30,6 @@ def fromstring (string):
     print "Attribute problem"
     return False
   
-  print "JSON ok"
+  print "JSON string ok"
   return json_object
 # /is_json_fileObj
