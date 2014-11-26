@@ -350,10 +350,11 @@ def process_file (filename):
                   break
 
               if len (results_holder) > 0:
-                write_results_to_file (download_filename, results_holder)
-                results_holder = append_recordfields (results_holder, recordfields, recordvalues)
+                if query_only == False:
+                  write_results_to_file (download_filename, results_holder)
 
                 if download_only == False:
+                  results_holder = append_recordfields (results_holder, recordfields, recordvalues)
                   build_and_execute_query (results_holder)
 
               print " ------- "
