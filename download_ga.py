@@ -4,12 +4,12 @@ import getopt
 import datetime
 import calendar
 import time
-
 import httplib2
 import urllib2
 
 import function_json
 import function_db
+import function_writefile
 
 from apiclient.discovery import build
 from oauth2client.client import SignedJwtAssertionCredentials
@@ -19,11 +19,16 @@ now = datetime.datetime.now ()
 reportdatestart = None
 reportdateend = None
 reportsfolder = "reports"
+
 keysfolder = "keys"
+
 connect_to = "Redshift"
 query_only = False 
 simulate_only = False
+download_only = False
+
 ga_max_results = 10000
+report_stagger = 250
 
 recordfields = [
   "gaaccount",
@@ -70,14 +75,34 @@ def connect_to_analytics (keyfilename, email):
 # /connect_to_analytics
 
 
+def organise_data (feed):
+  data = []
+  columnames = []
+  for column in feed["columnHeaders"]:
+    columnames.append (column.get("name").replace ("ga:", ""))
+
+  for row in feed['rows']:
+    datarow = {}
+    columnindex = 0
+    
+    for value in row:
+      datarow[columnames[columnindex]] = value
+      columnindex += 1
+
+    data.append (datarow)
+
+  return data
+# /organise_data
+
+
 def fetch_data (reportname, service, view_id, dimensions, metrics, start_date, end_date, start_index, max_results = ga_max_results):
   if simulate_only == False:
-    print "Fetching " + reportname
     # Exponential backoff
     # https://developers.google.com/analytics/devguides/reporting/core/v3/coreErrors#backoff
     n = 1
 
     while True: # Retry loop
+      print "Report: [" + reportname + "], start: [" + str (start_index) + "]"
       try:
         arguments = {
           'ids': view_id, # Your Google Analytics table ID goes here
@@ -113,11 +138,7 @@ def fetch_data (reportname, service, view_id, dimensions, metrics, start_date, e
       print "No results found"
       return
 
-    data = []
-
-    for row in feed['rows']:
-      data.append (row)
-
+    data = organise_data (feed)
     return data
 
   else:
@@ -129,6 +150,7 @@ def fetch_data (reportname, service, view_id, dimensions, metrics, start_date, e
     print end_date
     print start_index
     print max_results
+    
     return None
 
 # /fetch_data
@@ -138,9 +160,108 @@ def get_fieldstype (dimensions, metrics, fieldstype, additional_fields_array = r
   fieldslist = []
   fieldslist.extend (dimensions.replace("ga:", "").split (","))
   fieldslist.extend (metrics.replace("ga:", "").split (","))
-  fieldslist.extend (additional_fields_array)
+  if isinstance (additional_fields_array, list):
+    fieldslist.extend (additional_fields_array)
+  
   return function_db.db_column_type (fieldslist, fieldstype)
 # /get_fieldstype
+
+
+def init_query (headers):
+  querystring = "INSERT INTO [" + function_db.sch + "].[" + function_db.tbl + "] ("
+  for column in headers:
+    querystring += '"' + column + '",'
+  querystring = querystring[:-1]
+  querystring += ")"
+  querystring += " VALUES "
+
+  return querystring
+# /init_query
+
+
+def cleanup_value (value):
+  value = value.replace ("%", "")
+  value = value.replace ("'", "")
+  value = value.replace ("--", "NULL")
+  value = value.replace ("auto:", "")
+
+  return value
+# /cleanup_value
+
+
+def build_and_execute_query (results):
+  print "Rows retrieved: " + str (len (results))
+  if len (results) > 0:
+    insertcount = 0
+    totalcount = 0
+    querystring = init_query (results[0].keys ())
+    for row in results:
+      querystring += "("
+
+      for key, value in row.iteritems ():
+        if function_db.typ == "MSSQL":
+          value = value.encode ("utf-8")
+        
+        value = cleanup_value (value)
+        
+        if fieldstype[key.lower ()] not in fieldstypetext:
+          querystring += value + ","
+        elif function_db.typ == "MSSQL" and fieldstype[key.lower ()] == "nvarchar":
+          querystring += "N'" + value + "',"
+        else:
+          querystring += "'" + value + "',"
+
+      querystring = querystring[:-1]
+      querystring += "),"
+      insertcount += 1
+      totalcount += 1
+
+      if insertcount == report_stagger:
+        querystring = querystring[:-1]
+        function_db.db_execute_write (querystring, query_only)
+        # start new insert query
+        insertcount = 0
+        querystring = init_query (results[0].keys())
+
+    if insertcount > 0:
+      querystring = querystring[:-1]
+      function_db.db_execute_write (querystring, query_only)
+
+    print str (totalcount) + "/" + str (len (results)) + " rows inserted"
+
+# /build_and_execute_query
+
+
+def append_recordfields (results_holder, columnames, recordvalues):
+  column_values = {}
+  for i, column in enumerate (columnames):
+    column_values[column] = recordvalues[i]
+
+  for row in results_holder:
+    row.update (column_values)
+
+  return results_holder
+
+# /append_recordfields
+
+
+def write_results_to_file (download_filename, results_holder):
+  print "Writing to " + download_filename
+  headerstring = ""
+  for fieldname in results_holder[0].keys ():
+    headerstring += '"' + fieldname + '",'
+  headerstring = headerstring[:-1]
+
+  function_writefile.writefile (download_filename, headerstring, "w")
+  for row in results_holder:
+    rowstring = ""
+    for key, value in row.iteritems ():
+      rowstring += '"' + value.encode ("utf-8") + '",'
+    rowstring = rowstring[:-1]
+    function_writefile.writefile (download_filename, rowstring)
+
+  return True
+# /write_results_to_file
 
 
 def process_file (filename):
@@ -193,29 +314,46 @@ def process_file (filename):
             reportend = reportdateendstr
 
           if reportdatestartstr >= reportstart and reportdateendstr <= reportend:
-            print "Account: " + accountname + " (" + accountpropid + ")"
-            print "Property: " + accountproperty["ga_property_name"]
-            print "View: " + viewproperties["ga_view"] + " (" + viewid + ")"
+            print "Account: " + accountname + " (" + accountpropid + "), Property: " + accountproperty["ga_property_name"] + ", View: " + viewproperties["ga_view"] + " (" + viewid + ")"
             for ga_report in viewproperties["reports"]:
               reportname = jsondata["reports"][ga_report]["report_name"]
               dimensions = jsondata["reports"][ga_report]["dimensions"]
               metrics = jsondata["reports"][ga_report]["metrics"]
               fieldstype = get_fieldstype (dimensions, metrics, fieldstype)
 
+              recordvalues = [
+                accountname,
+                accountpropid,
+                accountproperty["ga_property_name"],
+                viewproperties["ga_view"],
+                viewid,
+                reportname,
+                reportdateendstr
+              ]
+
+              download_filename = reportdateendstr.replace("-", "") + "_" + viewid.replace(":", "-") + "_" + viewproperties["ga_view"].replace(" ", "_") + "__" + reportname + ".csv"
+
               start_index = 1
-              lap = 0
               results_holder = []
 
               while True:
-                result = fetch_data (reportname, service, viewid, dimensions, metrics, reportdatestartstr, reportdateendstr, start_index)
-                if result != None and result != False:
-                  results_holder.append (result)
+                results = fetch_data (reportname, service, viewid, dimensions, metrics, reportdatestartstr, reportdateendstr, start_index)
+                if results != None and results != False:
+                  for row in results:
+                    results_holder.append (row)
                   if len (results) == ga_max_results:
-                    lap += 1
-                    start_index = ga_max_results * lap
+                    start_index += ga_max_results
+                  else:
+                    break
                 else:
                   break
 
+              if len (results_holder) > 0:
+                write_results_to_file (download_filename, results_holder)
+                results_holder = append_recordfields (results_holder, recordfields, recordvalues)
+                
+                if download_only == False:
+                  build_and_execute_query (results_holder)
 
               print " ------- "
           else:
@@ -288,7 +426,7 @@ def debug ():
   print simulate_only
 
 def check_arguments (argv):
-  global reportdatestart, reportdateend, connect_to, query_only, simulate_only
+  global reportdatestart, reportdateend, connect_to, query_only, simulate_only, download_only
 
   helpstr = "Usage: python download_ga.py -y <year> -m <month> -d <day> -c <db connection name> -q -s (all parameters are optional)"
 
@@ -297,7 +435,7 @@ def check_arguments (argv):
   inputyear = ""
 
   try:
-    opts, args = getopt.getopt (argv, "hy:m:d:c:qs", ["year=", "month=", "day=", "connect_to", "query_only", "simulate_only"])
+    opts, args = getopt.getopt (argv, "hy:m:d:c:qsD", ["year=", "month=", "day=", "connect_to", "query_only", "simulate_only", "download_only"])
   except getopt.GetoptError:
     print helpstr
     sys.exit (2)
@@ -319,6 +457,8 @@ def check_arguments (argv):
     elif opt in ("-s", "--simulate_only"):
       query_only = True
       simulate_only = True
+    elif opt in ("-D", "--download_only"):
+      download_only = True
 
   if not inputyear == "" or not inputmonth == "" or not inputday == "":
     if inputyear == "":

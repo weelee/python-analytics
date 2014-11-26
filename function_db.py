@@ -80,7 +80,8 @@ def db_execute_write (querystring, query_only = False):
     cur.execute (querystring)
     connection.commit ()
   else:
-    print querystring
+    print "Simulating write query execution..."
+    #print querystring
 # /db_execute
 
 
