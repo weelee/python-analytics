@@ -181,6 +181,7 @@ def init_query (headers):
 
 def cleanup_value (value):
   value = value.replace ("%", "")
+  value = value.replace ("\\", "")
   value = value.replace ("'", "")
   value = value.replace ("--", "NULL")
   value = value.replace ("auto:", "")
@@ -351,7 +352,7 @@ def process_file (filename):
               if len (results_holder) > 0:
                 write_results_to_file (download_filename, results_holder)
                 results_holder = append_recordfields (results_holder, recordfields, recordvalues)
-                
+
                 if download_only == False:
                   build_and_execute_query (results_holder)
 
