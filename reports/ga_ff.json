@@ -74,7 +74,7 @@
                     "ga:86170911": {
                         "ga_view": "MY (New View)",
                         "report_start": "2014-05-01",
-                        "report_end": "2014-11-18",
+                        "report_end": "2014-11-19",
                         "reports": [
                             "all_traffic",
                             "content_drilldown",
@@ -87,7 +87,7 @@
                     },
                     "ga:94122324": {
                         "ga_view": "MY (New View Free Trial Nov 2014)",
-                        "report_start": "2014-11-19",
+                        "report_start": "2014-11-20",
                         "report_end": "",
                         "reports": [
                             "all_traffic",
@@ -123,7 +123,7 @@
                     "ga:86166799": {
                         "ga_view": "HK (New View)",
                         "report_start": "2014-05-01",
-                        "report_end": "2014-11-18",
+                        "report_end": "2014-11-19",
                         "reports": [
                             "all_traffic",
                             "content_drilldown",
@@ -136,7 +136,7 @@
                     },
                     "ga:94111733": {
                         "ga_view": "HK (New View Free Trial Nov 2014)",
-                        "report_start": "2014-11-19",
+                        "report_start": "2014-11-20",
                         "report_end": "",
                         "reports": [
                             "all_traffic",
@@ -200,7 +200,7 @@
                     "ga:86171110": {
                         "ga_view": "PH (New View)",
                         "report_start": "2014-06-01",
-                        "report_end": "2014-11-18",
+                        "report_end": "2014-11-19",
                         "reports": [
                             "all_traffic",
                             "content_drilldown",
