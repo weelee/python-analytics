@@ -2,6 +2,7 @@
 
 import pyodbc
 import db_credentials
+import logging
 
 connection = None
 dsn = None
@@ -39,6 +40,7 @@ def db_connect (query_only = False):
     print "Starting database connection"
   elif query_only == True:
     print "Starting database connection in READ-ONLY mode"
+    logging.basicConfig (filename='download_ga.log', level=logging.DEBUG)
 
   connection = pyodbc.connect ("DSN=" + dsn + ";UID=" + usn + ";PWD=" + pwd)
   print "Database connection established"
@@ -81,6 +83,7 @@ def db_execute_write (querystring, query_only = False):
     connection.commit ()
   else:
     print "Simulating write query execution..."
+    logging.debug (querystring)
     #print querystring
 # /db_execute
 
@@ -113,6 +116,7 @@ def db_execute_read (querystring, query_only = False):
 
   else:
     print "Simulating select query execution"
+    logging.debug (querystring)
     return None
 # /foreach_row
 

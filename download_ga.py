@@ -38,6 +38,8 @@ recordfields = [
   "gaid",
   "reportname",
   "date",
+  "month",
+  "year",
 ]
 
 fieldstype = {} # to be populated by the db_column_type function
@@ -274,6 +276,13 @@ def process_file (filename):
   reportdateendstr = datetime_to_str (reportdateend)
   print "Reporting date: " + reportdatestartstr + " to " + reportdateendstr
 
+  if reportdateend.month < 10:
+    reportmonth = "0" + str (reportdateend.month)
+  else:
+    reportmonth = str (reportdateend.month)
+
+  reportyear = str (reportdateend.year)
+
   jsonfile = open (filename, "r")
   jsondata = function_json.fromfile (jsonfile)
   
@@ -329,7 +338,9 @@ def process_file (filename):
                 viewproperties["ga_view"],
                 viewid,
                 reportname,
-                reportdateendstr
+                reportdateendstr,
+                reportmonth,
+                reportyear
               ]
 
               download_filename = reportdateendstr.replace("-", "") + "_" + viewid.replace(":", "-") + "_" + viewproperties["ga_view"].replace(" ", "_") + "__" + reportname + ".csv"
