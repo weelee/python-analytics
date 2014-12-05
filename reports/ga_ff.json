@@ -36,6 +36,11 @@
             "report_name": "Mobile",
             "dimensions": "ga:mobileDeviceInfo",
             "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:pageviewsPerSession,ga:avgSessionDuration,ga:goal1Completions,ga:goal1ConversionRate"
+        },
+        "landing_page_dropoff": {
+            "report_name": "Landing Page Dropoff",
+            "dimensions": "ga:exitPagePath,ga:landingPagePath",
+            "metrics": "ga:goal1Completions,ga:goal1ConversionRate,ga:goal1Abandons,ga:goal1AbandonRate,ga:exits,ga:entrances,ga:entranceRate"
         }
     },
     "accounts": {
@@ -54,7 +59,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     },
                     "ga:81387545": {
@@ -68,7 +74,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     },
                     "ga:86170911": {
@@ -82,7 +89,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     },
                     "ga:94122324": {
@@ -96,7 +104,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     }
                 }
@@ -117,7 +126,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     },
                     "ga:86166799": {
@@ -131,7 +141,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     },
                     "ga:94111733": {
@@ -145,7 +156,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     }
                 }
@@ -166,7 +178,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     },
                     "ga:79367940": {
@@ -180,7 +193,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     },
                     "ga:81466819": {
@@ -194,7 +208,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     },
                     "ga:86171110": {
@@ -208,7 +223,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     },
                     "ga:94127021": {
@@ -222,7 +238,8 @@
                             "goal_flow",
                             "top_events",
                             "technology",
-                            "mobile"
+                            "mobile",
+                            "landing_page_dropoff"
                         ]
                     }
                 }
