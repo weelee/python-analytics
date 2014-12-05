@@ -276,10 +276,11 @@ def process_file (filename):
   reportdateendstr = datetime_to_str (reportdateend)
   print "Reporting date: " + reportdatestartstr + " to " + reportdateendstr
 
-  if reportdateend.month < 10:
-    reportmonth = "0" + str (reportdateend.month)
-  else:
-    reportmonth = str (reportdateend.month)
+  #if reportdateend.month < 10:
+    #reportmonth = "0" + str (reportdateend.month)
+  #else:
+    #reportmonth = str (reportdateend.month)
+  reportmonth = reportdateend.strftime ("%B")
 
   reportyear = str (reportdateend.year)
 
@@ -370,6 +371,8 @@ def process_file (filename):
 
               print " ------- "
           else:
+            print "Query start: " + reportdatestartstr + ", Report start: " + reportstart + ", " + str (reportdatestartstr >= reportstart)
+            print "Query end  : " + reportdateendstr + ", Report   end: " + reportend + ", " + str (reportdateendstr <= reportend)
             print viewproperties["ga_view"]  + " (" + viewid + ") not within date range"
             print " ------- "
 
