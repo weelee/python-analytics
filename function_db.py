@@ -109,7 +109,7 @@ def db_execute_read (querystring, query_only = False):
       
       recordkeeper.append (row)
 
-    print str (controlcount) + " records retrieved"
+    # print str (controlcount) + " records retrieved"
     controlcount = 0
 
     return recordkeeper

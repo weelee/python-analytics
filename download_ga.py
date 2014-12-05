@@ -267,6 +267,27 @@ def write_results_to_file (download_filename, results_holder):
 # /write_results_to_file
 
 
+def data_exists (fields, values):
+  querystring = 'SELECT COUNT("rowId") as "rows"'
+  querystring += " FROM " + function_db.tbl
+
+  querystring += " WHERE "
+  for columnindex in range (0, len (fields)):
+    querystring += '"' + fields[columnindex] + '" = ' + "'" + values[columnindex] + "'"
+    querystring += " AND "
+  querystring = querystring[:-5]
+
+  numrows = function_db.db_execute_read (querystring)
+  numrows = numrows[0].rows
+  
+  if numrows == None or numrows == 0:
+    return False
+  else:
+    return True
+
+# /check_existing 
+
+
 def process_file (filename):
   global fieldstype
 
@@ -344,6 +365,11 @@ def process_file (filename):
                 reportyear
               ]
 
+              if data_exists (recordfields, recordvalues) == True:
+                print ">> Data exists for " + viewproperties["ga_view"] + ", " + reportname + " (" + reportmonth + " " + reportyear + ")"
+                print " ------- "
+                continue
+
               download_filename = reportdateendstr.replace("-", "") + "_" + viewid.replace(":", "-") + "_" + viewproperties["ga_view"].replace(" ", "_") + "__" + reportname + ".csv"
 
               start_index = 1
@@ -371,8 +397,8 @@ def process_file (filename):
 
               print " ------- "
           else:
-            print "Query start: " + reportdatestartstr + ", Report start: " + reportstart + ", " + str (reportdatestartstr >= reportstart)
-            print "Query end  : " + reportdateendstr + ", Report   end: " + reportend + ", " + str (reportdateendstr <= reportend)
+            # print "Query start: " + reportdatestartstr + ", Report start: " + reportstart + ", " + str (reportdatestartstr >= reportstart)
+            # print "Query end  : " + reportdateendstr + ", Report   end: " + reportend + ", " + str (reportdateendstr <= reportend)
             print viewproperties["ga_view"]  + " (" + viewid + ") not within date range"
             print " ------- "
 
