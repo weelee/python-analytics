@@ -15,8 +15,6 @@ import function_writefile
 from apiclient.discovery import build
 from oauth2client.client import SignedJwtAssertionCredentials
 
-now = datetime.datetime.now ()
-
 reportdatestart = None
 reportdateend = None
 reportsfolder = "reports"
@@ -55,6 +53,7 @@ fieldstypetext = [
   "datetime2",
 ]
 
+now = datetime.datetime.now ()
 
 def connect_to_analytics (keyfilename, email):
   if simulate_only == False:
@@ -138,7 +137,8 @@ def fetch_data (reportname, service, view_id, dimensions, metrics, start_date, e
           raise
 
     if 'rows' not in feed:
-      print "No results found"
+      print ">> No results found for " + reportname
+      logging.info (">> No results found for " + reportname)
       return
 
     data = organise_data (feed)
@@ -373,9 +373,10 @@ def process_file (filename):
               ]
 
               if data_exists (recordfields, recordvalues) == True:
-                print ">> Data exists for " + viewproperties["ga_view"] + ", " + reportname + " (" + reportmonth + " " + reportyear + ")"
-                logging.info (">> Data exists for " + viewproperties["ga_view"] + ", " + reportname + " (" + reportmonth + " " + reportyear + ")")
+                print ">> Data exists for " + viewproperties["ga_view"] + ", " + reportname
+                logging.info (">> Data exists for " + viewproperties["ga_view"] + ", " + reportname)
                 print " ------- "
+                logging.info (" ------- ")
                 continue
 
               download_filename = reportdateendstr.replace("-", "") + "_" + viewid.replace(":", "-") + "_" + viewproperties["ga_view"].replace(" ", "_") + "__" + reportname + ".csv"
@@ -404,12 +405,14 @@ def process_file (filename):
                   build_and_execute_query (results_holder)
 
               print " ------- "
+              logging.info (" ------- ")
           else:
             # print "Query start: " + reportdatestartstr + ", Report start: " + reportstart + ", " + str (reportdatestartstr >= reportstart)
             # print "Query end  : " + reportdateendstr + ", Report   end: " + reportend + ", " + str (reportdateendstr <= reportend)
             print ">>" + viewproperties["ga_view"]  + " (" + viewid + ") not within date range"
             logging.info (">>" + viewproperties["ga_view"]  + " (" + viewid + ") not within date range")
             print " ------- "
+            logging.info (" ------- ")
 
   else:
     print "Halt: the JSON got problem"
@@ -541,12 +544,15 @@ def main ():
   logging.basicConfig (filename=function_writefile.writefile_path + '/download_ga.log', level=logging.INFO)
 
   print "estorm International - Google Analytics Report Download utility"
-  print "Now: " + str (now)
-  logging.info ("Now: " + str (now))
+  
+  print "Start: " + str (now)
+  logging.info ("Start: " + str (now))
+  
   check_arguments (sys.argv[1:])
   check_and_process_files ()
 
-  print "Done"
-  logging.info ("Done")
+  timecomplete = datetime.datetime.now ()
+  print "Complete: " + str (timecomplete)
+  logging.info ("Complete: " + str (timecomplete))
 
 main ()
