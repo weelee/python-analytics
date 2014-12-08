@@ -3,6 +3,7 @@ import sys
 import getopt
 import datetime
 import calendar
+import logging
 import time
 import httplib2
 import urllib2
@@ -194,6 +195,7 @@ def cleanup_value (value):
 
 def build_and_execute_query (results):
   print "Rows retrieved: " + str (len (results))
+  logging.info ("Rows retrieved: " + str (len (results)))
   if len (results) > 0:
     insertcount = 0
     totalcount = 0
@@ -231,6 +233,7 @@ def build_and_execute_query (results):
       function_db.db_execute_write (querystring, query_only)
 
     print str (totalcount) + "/" + str (len (results)) + " rows inserted"
+    logging.info (str (totalcount) + "/" + str (len (results)) + " rows inserted")
 
 # /build_and_execute_query
 
@@ -250,6 +253,7 @@ def append_recordfields (results_holder, columnames, recordvalues):
 
 def write_results_to_file (download_filename, results_holder):
   print "Writing to " + download_filename
+  logging.info ("Writing to " + download_filename)
   headerstring = ""
   for fieldname in results_holder[0].keys ():
     headerstring += '"' + fieldname + '",'
@@ -292,10 +296,12 @@ def process_file (filename):
   global fieldstype
 
   print " => " + filename
+  logging.info (" => " + filename)
   
   reportdatestartstr = datetime_to_str (reportdatestart)
   reportdateendstr = datetime_to_str (reportdateend)
   print "Reporting date: " + reportdatestartstr + " to " + reportdateendstr
+  logging.info ("Reporting date: " + reportdatestartstr + " to " + reportdateendstr)
 
   #if reportdateend.month < 10:
     #reportmonth = "0" + str (reportdateend.month)
@@ -347,6 +353,7 @@ def process_file (filename):
 
           if reportdatestartstr >= reportstart and reportdateendstr <= reportend:
             print "Account: " + accountname + " (" + accountpropid + "), Property: " + accountproperty["ga_property_name"] + ", View: " + viewproperties["ga_view"] + " (" + viewid + ")"
+            logging.info ("Account: " + accountname + " (" + accountpropid + "), Property: " + accountproperty["ga_property_name"] + ", View: " + viewproperties["ga_view"] + " (" + viewid + ")")
             for ga_report in viewproperties["reports"]:
               reportname = jsondata["reports"][ga_report]["report_name"]
               dimensions = jsondata["reports"][ga_report]["dimensions"]
@@ -367,6 +374,7 @@ def process_file (filename):
 
               if data_exists (recordfields, recordvalues) == True:
                 print ">> Data exists for " + viewproperties["ga_view"] + ", " + reportname + " (" + reportmonth + " " + reportyear + ")"
+                logging.info (">> Data exists for " + viewproperties["ga_view"] + ", " + reportname + " (" + reportmonth + " " + reportyear + ")")
                 print " ------- "
                 continue
 
@@ -399,14 +407,17 @@ def process_file (filename):
           else:
             # print "Query start: " + reportdatestartstr + ", Report start: " + reportstart + ", " + str (reportdatestartstr >= reportstart)
             # print "Query end  : " + reportdateendstr + ", Report   end: " + reportend + ", " + str (reportdateendstr <= reportend)
-            print viewproperties["ga_view"]  + " (" + viewid + ") not within date range"
+            print ">>" + viewproperties["ga_view"]  + " (" + viewid + ") not within date range"
+            logging.info (">>" + viewproperties["ga_view"]  + " (" + viewid + ") not within date range")
             print " ------- "
 
   else:
     print "Halt: the JSON got problem"
+    logging.info ("Halt: the JSON got problem")
 
   jsonfile.close ()
   print filename + " process complete"
+  logging.info (filename + " process complete")
 # /process_file
 
 
@@ -432,6 +443,7 @@ def check_and_process_files ():
     function_db.db_connect (query_only)
 
     print "Found " + str (len (filelist)) + " files:"
+    logging.info ("Found " + str (len (filelist)) + " files:")
     for filename in filelist:
       process_file (filename)
     
@@ -439,6 +451,7 @@ def check_and_process_files ():
 
   else:
     print "No report configuration .json files found in '" + accountfolder + "' folder."
+    logging.info ("No report configuration .json files found in '" + accountfolder + "' folder.")
     print "Abort."
     sys.exit ()
 
@@ -451,6 +464,7 @@ def datetime_from_str (datestr, formatstr = "%Y-%m-%d"):
     return datetime.datetime.strptime (datestr, formatstr)
   except ValueError, e:
     print "Halt: Input date " + datestr + " got problem"
+    logging.info ("Halt: Input date " + datestr + " got problem")
     return None
 # /datetime_from_str
 
@@ -524,11 +538,15 @@ def check_arguments (argv):
 # /check_arguments
 
 def main ():
+  logging.basicConfig (filename=function_writefile.writefile_path + '/download_ga.log', level=logging.INFO)
+
   print "estorm International - Google Analytics Report Download utility"
   print "Now: " + str (now)
+  logging.info ("Now: " + str (now))
   check_arguments (sys.argv[1:])
   check_and_process_files ()
 
   print "Done"
+  logging.info ("Done")
 
 main ()
