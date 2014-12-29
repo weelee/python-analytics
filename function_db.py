@@ -71,7 +71,28 @@ def db_column_type (fieldslist, fieldstype):
       fieldstype[columname] = str (row.type_name)
 
   return fieldstype
-# /column_type
+# /db_column_type
+
+
+def debug_row_attribute (row):
+  for attr in dir (row):
+    if hasattr (row, attr):
+      print ("row.%s = %s" % (attr, getattr(row, attr)))
+# /debug_row_attribute
+
+
+def db_column_size (fieldslist, fieldssize):
+  print "Getting column sizes..."
+  cur = connection.cursor ()
+  for row in cur.columns (table=tbl, schema=sch):
+    columname = str (row.column_name)
+    if typ == "MSSQL" and columname in fieldslist and not fieldssize.has_key (columname):
+      fieldssize[columname] = row.column_size
+    elif typ == "PostgreSQL" and in_list (columname, fieldslist) and not fieldssize.has_key (columname):
+      fieldssize[columname] = row.length
+
+  return fieldssize
+# /db_column_size
 
 
 def db_execute_write (querystring, query_only = False):
