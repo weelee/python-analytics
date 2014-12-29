@@ -162,7 +162,6 @@ def fetch_data (reportname, service, view_id, dimensions, metrics, start_date, e
 
 
 def get_fieldslist (dimensions, metrics, additional_fields_array = recordfields):
-  global fieldslist
   fieldslist = []
   fieldslist.extend (dimensions.replace("ga:", "").split (","))
   fieldslist.extend (metrics.replace("ga:", "").split (","))
@@ -173,12 +172,12 @@ def get_fieldslist (dimensions, metrics, additional_fields_array = recordfields)
 # /get_fieldslist
 
 
-def get_fieldstype (dimensions, metrics, fieldstype, additional_fields_array = recordfields):
+def get_fieldstype (fieldslist, fieldstype, additional_fields_array = recordfields):
   return function_db.db_column_type (fieldslist, fieldstype)
 # /get_fieldstype
 
 
-def get_fieldssize (dimensions, metrics, fieldssize, additional_fields_array = recordfields):
+def get_fieldssize (fieldslist, fieldssize, additional_fields_array = recordfields):
   return function_db.db_column_size (fieldslist, fieldssize)
 # /get_fieldstype
 
@@ -240,6 +239,8 @@ def build_and_execute_query (results):
       if insertcount == report_stagger:
         querystring = querystring[:-1]
         function_db.db_execute_write (querystring, query_only)
+        #if query_only == True:
+        #  logging.info (querystring)
         # start new insert query
         insertcount = 0
         querystring = init_query (results[0].keys())
@@ -247,6 +248,8 @@ def build_and_execute_query (results):
     if insertcount > 0:
       querystring = querystring[:-1]
       function_db.db_execute_write (querystring, query_only)
+      #if query_only == True:
+      #  logging.info (querystring)
 
     print str (totalcount) + "/" + str (len (results)) + " rows inserted"
     logging.info (str (totalcount) + "/" + str (len (results)) + " rows inserted")
@@ -374,9 +377,9 @@ def process_file (filename):
               reportname = jsondata["reports"][ga_report]["report_name"]
               dimensions = jsondata["reports"][ga_report]["dimensions"]
               metrics = jsondata["reports"][ga_report]["metrics"]
-              get_fieldslist (dimensions, metrics)
-              fieldstype = get_fieldstype (dimensions, metrics, fieldstype)
-              fieldssize = get_fieldssize (dimensions, metrics, fieldssize)
+              fieldslist = get_fieldslist (dimensions, metrics)
+              fieldstype = get_fieldstype (fieldslist, fieldstype)
+              fieldssize = get_fieldssize (fieldslist, fieldssize)
 
               recordvalues = [
                 accountname,

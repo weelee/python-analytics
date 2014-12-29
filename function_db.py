@@ -83,13 +83,18 @@ def debug_row_attribute (row):
 
 def db_column_size (fieldslist, fieldssize):
   print "Getting column sizes..."
-  cur = connection.cursor ()
-  for row in cur.columns (table=tbl, schema=sch):
-    columname = str (row.column_name)
-    if typ == "MSSQL" and columname in fieldslist and not fieldssize.has_key (columname):
-      fieldssize[columname] = row.column_size
-    elif typ == "PostgreSQL" and in_list (columname, fieldslist) and not fieldssize.has_key (columname):
-      fieldssize[columname] = row.length
+  colsizequery = "SELECT column_name, character_maximum_length "
+  colsizequery += "FROM information_schema.columns "
+  colsizequery += "WHERE table_name = '" + tbl + "' "
+  colsizequery += "AND column_name IN ("
+  for field in fieldslist:
+    colsizequery += "'" + field.lower () + "',"
+  colsizequery = colsizequery[:-1]
+  colsizequery += ")"
+  
+  colsizeresult = db_execute_read (colsizequery)
+  for col in colsizeresult:
+    fieldssize[col.column_name] = col.character_maximum_length
 
   return fieldssize
 # /db_column_size
