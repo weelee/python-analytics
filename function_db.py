@@ -101,16 +101,15 @@ def db_column_size (fieldslist, fieldssize):
 
 
 def db_execute_write (querystring, query_only = False):
-  print "Executing write query... "
   global connection
   if query_only == False:
+    print "Executing write query... "
     cur = connection.cursor ()
     cur.execute (querystring)
     connection.commit ()
   else:
     print "Simulating write query execution..."
-    #logging.info (querystring)
-    #print querystring
+    print querystring
 # /db_execute
 
 
