@@ -55,6 +55,8 @@ fieldstypetext = [
   "datetime2",
 ]
 
+ga_file = None
+
 now = datetime.datetime.now ()
 
 def connect_to_analytics (keyfilename, email):
@@ -454,22 +456,35 @@ def scan_account_dir ():
     return filelist
   else:
     return False
-
 # /scan_account_dir
+
+
+def robustify_filename (filename, filext = ".json"):
+  return reportsfolder + "/" + filename.replace (reportsfolder + "/", "").replace (filext, "") + filext
+# /robustify_filename
+
 
 def check_and_process_files ():
   filelist = scan_account_dir ()
   if filelist != False and len (filelist) > 0:
+
+    if ga_file != None and not ga_file in filelist:
+      print "[x] Report configuration file <" + ga_file + "> not found"
+      logging.info ("[x] Report configuration file <" + ga_file + "> not found")
+      sys.exit ()
 
     if function_db.db_setcredentials (connect_to) == False:
       sys.exit ()
 
     function_db.db_connect (query_only)
 
-    print "Found " + str (len (filelist)) + " files:"
-    logging.info ("Found " + str (len (filelist)) + " files:")
-    for filename in filelist:
-      process_file (filename)
+    if ga_file == None:
+      print "Found " + str (len (filelist)) + " files:"
+      logging.info ("Found " + str (len (filelist)) + " files:")
+      for filename in filelist:
+        process_file (filename)
+    else:
+      process_file (ga_file)
     
     function_db.db_close (query_only)
 
@@ -506,16 +521,16 @@ def debug ():
   print simulate_only
 
 def check_arguments (argv):
-  global reportdatestart, reportdateend, connect_to, query_only, simulate_only, download_only
+  global reportdatestart, reportdateend, connect_to, ga_file, query_only, simulate_only, download_only
 
-  helpstr = "Usage: python download_ga.py -y <year> -m <month> -d <day> -c <db connection name> -q -s (all parameters are optional)"
+  helpstr = "Help? You want help? Just read the source code."
 
   inputday = ""
   inputmonth = ""
   inputyear = ""
 
   try:
-    opts, args = getopt.getopt (argv, "hy:m:d:c:qsD", ["year=", "month=", "day=", "connect_to", "query_only", "simulate_only", "download_only"])
+    opts, args = getopt.getopt (argv, "hy:m:d:c:f:qsD", ["year=", "month=", "day=", "connect_to=", "filename=", "query_only", "simulate_only", "download_only"])
   except getopt.GetoptError:
     print helpstr
     sys.exit (2)
@@ -524,19 +539,29 @@ def check_arguments (argv):
     if opt == '-h':
       print helpstr
       sys.exit ()
+
     elif opt in ("-y", "--year"):
       inputyear = arg
+
     elif opt in ("-m", "--month"):
       inputmonth = arg
+
     elif opt in ("-d", "--day"):
       inputday = arg
+
     elif opt in ("-c", "--connect_to"):
       connect_to = arg
+
+    elif opt in ("-f", "--filename"):
+      ga_file = robustify_filename (arg)
+
     elif opt in ("-q", "--query_only"):
       query_only = True
+
     elif opt in ("-s", "--simulate_only"):
       query_only = True
       simulate_only = True
+
     elif opt in ("-D", "--download_only"):
       download_only = True
 

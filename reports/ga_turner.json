@@ -1,0 +1,70 @@
+{
+    "email_address": "287353591084-dp3dl82onie0vuhqqhp6ilgfmtl9cbe5@developer.gserviceaccount.com",
+    "key_file": "Estorm Analytics API Access-1f3088013aa7.p12",
+    "reports": {
+        "all_traffic": {
+            "report_name": "All Traffic",
+            "dimensions": "ga:source,ga:medium,ga:landingPagePath",
+            "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:pageviewsPerSession,ga:avgSessionDuration,ga:goal1Completions,ga:goal1ConversionRate"
+        },
+        "content_drilldown": {
+            "report_name": "Content Drilldown",
+            "dimensions": "ga:pagePathLevel1,ga:pagePathLevel2,ga:pagePathLevel3",
+            "metrics": "ga:pageviews,ga:uniquePageviews,ga:bounceRate,ga:avgTimeOnPage,ga:exitRate"
+        },
+        "exit_pages": {
+            "report_name": "Exit Pages",
+            "dimensions": "ga:pagePath,ga:landingPagePath",
+            "metrics": "ga:pageviews,ga:exits,ga:exitRate"
+        },
+        "goal_flow": {
+            "report_name": "Goal Flow",
+            "dimensions": "ga:source,ga:medium",
+            "metrics": "ga:goal1Starts,ga:goal1Completions,ga:exits,ga:exitRate"
+        },
+        "top_events": {
+            "report_name": "Top Events",
+            "dimensions": "ga:eventCategory,ga:eventLabel,ga:eventAction",
+            "metrics": "ga:totalEvents,ga:uniqueEvents"
+        },
+        "technology": {
+            "report_name": "Technology",
+            "dimensions": "ga:browser,ga:deviceCategory",
+            "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:pageviewsPerSession,ga:avgSessionDuration,ga:goal1Completions,ga:goal1ConversionRate"
+        },
+        "mobile": {
+            "report_name": "Mobile",
+            "dimensions": "ga:mobileDeviceInfo",
+            "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:pageviewsPerSession,ga:avgSessionDuration,ga:goal1Completions,ga:goal1ConversionRate"
+        },
+        "landing_page_dropoff": {
+            "report_name": "Landing Page Dropoff",
+            "dimensions": "ga:exitPagePath,ga:landingPagePath",
+            "metrics": "ga:goal1Completions,ga:goal1ConversionRate,ga:goal1Abandons,ga:goal1AbandonRate,ga:exits,ga:entrances,ga:entranceRate"
+        }
+    },
+    "accounts": {
+        "Turner NBA": {
+            "UA-59627206-1": {
+                "ga_property_name": "NBA League Pass",
+                "views": {
+                    "ga:97769207": {
+                        "ga_view": "All Web Site Data",
+                        "report_start": "2015-02-20",
+                        "report_end": "",
+                        "reports": [
+                            "all_traffic",
+                            "content_drilldown",
+                            "exit_pages",
+                            "goal_flow",
+                            "top_events",
+                            "technology",
+                            "mobile",
+                            "landing_page_dropoff"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}
