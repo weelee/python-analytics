@@ -395,7 +395,7 @@ def process_file (filename):
                 reportyear
               ]
 
-              if data_exists (recordfields, recordvalues) == True:
+              if query_only == False and data_exists (recordfields, recordvalues) == True:
                 print ">> Data exists for " + viewproperties["ga_view"] + ", " + reportname
                 logging.info (">> Data exists for " + viewproperties["ga_view"] + ", " + reportname)
                 print " ------- "

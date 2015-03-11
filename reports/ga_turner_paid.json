@@ -1,0 +1,58 @@
+{
+    "email_address": "287353591084-dp3dl82onie0vuhqqhp6ilgfmtl9cbe5@developer.gserviceaccount.com",
+    "key_file": "Estorm Analytics API Access-1f3088013aa7.p12",
+    "reports": {
+        "paid_ads_report_goal1": {
+            "report_name": "Paid Ads - Goal 1",
+            "dimensions": "ga:source,ga:medium,ga:keyword,ga:adContent,ga:campaign,ga:deviceCategory,ga:date",
+            "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:avgSessionDuration,ga:goal1Completions,ga:goal1ConversionRate,ga:goal1AbandonRate"
+        },
+        "paid_ads_report_goal2": {
+            "report_name": "Paid Ads - Goal 2",
+            "dimensions": "ga:source,ga:medium,ga:keyword,ga:adContent,ga:campaign,ga:deviceCategory,ga:date",
+            "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:avgSessionDuration,ga:goal2Completions,ga:goal2ConversionRate,ga:goal2AbandonRate"
+        },
+        "paid_ads_report_goal3": {
+            "report_name": "Paid Ads - Goal 3",
+            "dimensions": "ga:source,ga:medium,ga:keyword,ga:adContent,ga:campaign,ga:deviceCategory,ga:date",
+            "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:avgSessionDuration,ga:goal3Completions,ga:goal3ConversionRate,ga:goal3AbandonRate"
+        },
+        "paid_ads_report_goal4": {
+            "report_name": "Paid Ads - Goal 4",
+            "dimensions": "ga:source,ga:medium,ga:keyword,ga:adContent,ga:campaign,ga:deviceCategory,ga:date",
+            "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:avgSessionDuration,ga:goal4Completions,ga:goal4ConversionRate,ga:goal4AbandonRate"
+        },
+        "paid_ads_report_goal5": {
+            "report_name": "Paid Ads - Goal 5",
+            "dimensions": "ga:source,ga:medium,ga:keyword,ga:adContent,ga:campaign,ga:deviceCategory,ga:date",
+            "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:avgSessionDuration,ga:goal5Completions,ga:goal5ConversionRate,ga:goal5AbandonRate"
+        },
+        "paid_ads_report_goal1": {
+            "report_name": "Paid Ads - Goal 6",
+            "dimensions": "ga:source,ga:medium,ga:keyword,ga:adContent,ga:campaign,ga:deviceCategory,ga:date",
+            "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:avgSessionDuration,ga:goal6Completions,ga:goal6ConversionRate,ga:goal6AbandonRate"
+        }
+    },
+    "accounts": {
+        "Turner NBA": {
+            "UA-59627206-1": {
+                "ga_property_name": "NBA League Pass",
+                "views": {
+                    "ga:97769207": {
+                        "ga_view": "All Web Site Data",
+                        "report_start": "2015-02-20",
+                        "report_end": "",
+                        "reports": [
+                            "paid_ads_report_goal1",
+                            "paid_ads_report_goal2",
+                            "paid_ads_report_goal3",
+                            "paid_ads_report_goal4",
+                            "paid_ads_report_goal5",
+                            "paid_ads_report_goal6"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}
