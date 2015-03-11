@@ -27,7 +27,7 @@
             "dimensions": "ga:source,ga:medium,ga:keyword,ga:adContent,ga:campaign,ga:deviceCategory,ga:date",
             "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:avgSessionDuration,ga:goal5Completions,ga:goal5ConversionRate,ga:goal5AbandonRate"
         },
-        "paid_ads_report_goal1": {
+        "paid_ads_report_goal6": {
             "report_name": "Paid Ads - Goal 6",
             "dimensions": "ga:source,ga:medium,ga:keyword,ga:adContent,ga:campaign,ga:deviceCategory,ga:date",
             "metrics": "ga:sessions,ga:percentNewSessions,ga:newUsers,ga:bounceRate,ga:avgSessionDuration,ga:goal6Completions,ga:goal6ConversionRate,ga:goal6AbandonRate"
