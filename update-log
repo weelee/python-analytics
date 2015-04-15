@@ -1,0 +1,3 @@
+rm download/download_ga.log
+wget http://leads.estorm.com/google-analytics/python/download/download_ga.log -P download
+

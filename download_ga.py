@@ -8,6 +8,8 @@ import time
 import httplib2
 import urllib2
 
+import googleapiclient
+
 import function_json
 import function_db
 import function_writefile
@@ -139,6 +141,11 @@ def fetch_data (reportname, service, view_id, dimensions, metrics, start_date, e
           n += 1
         else:
           raise
+
+      except googleapiclient.errors.HttpError, error:
+        print "Error: " + str (error)
+        logging.error ("Error: " + str (error))
+        return None        
 
     if 'rows' not in feed:
       print ">> No results found for " + reportname
